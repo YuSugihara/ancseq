@@ -5,25 +5,32 @@
 [![Interactive Viewer](https://img.shields.io/badge/Interactive_Viewer-ancseq--viewer-0f766e)](https://yusugihara.github.io/ancseq-viewer/)
 [![DOI](https://img.shields.io/badge/DOI-10.1371%2Fjournal.pgen.1011653-2563eb)](https://doi.org/10.1371/journal.pgen.1011653)
 
-**ancseq** is a command-line tool that uses [IQ-TREE](https://doi.org/10.1093/molbev/msaa015) to reconstruct ancestral nucleotide, amino acid, and codon sequences from a multiple sequence alignment, together with empirical Bayesian gap-state inference and site-wise posterior probabilities.
+Standard empirical Bayesian ancestral sequence reconstruction (`iqtree -asr`) treats alignment gaps as missing data rather than reconstructed INDELs. **ancseq** solves this in a single reproducible CLI and Google Colab pipeline by combining [IQ-TREE](https://doi.org/10.1093/molbev/msaa015) ancestral state reconstruction (DNA, amino acid, or codon) with binary `JC2` gap-state reconstruction, site-wise posterior probabilities, and peer-reviewed utility demonstrated for functional resurrection of ancestral plant immune receptors ([*PLOS Genetics*, 2025](https://doi.org/10.1371/journal.pgen.1011653)).
 
-[Citation](#citation) · [Quick Start](#quick-start) · [Interactive Viewer](#interactive-viewer) · [Installation](#installation) · [Usage](#usage) · [Outputs](#outputs) · [Workflow](#workflow)
+[Overview](#overview) · [Citation](#citation) · [Quick Start](#quick-start) · [Interactive Viewer](#interactive-viewer) · [Usage](#usage) · [Outputs](#outputs) · [Method Details](#method-details)
 
-[![ancseq-viewer interactive demo](https://raw.githubusercontent.com/YuSugihara/ancseq-viewer/main/assets/demo.gif?v=70fcf42)](https://yusugihara.github.io/ancseq-viewer/)
+## Overview
 
-## Key Features
+<img src="images/ancseq_workflow.png" alt="ancseq workflow diagram" width="420">
 
-- **DNA, amino acid, and codon ASR:** Reconstruct ancestral states across all three sequence types, or compute codon posterior probabilities directly from DNA mode (`--mode DNA`).
-- **Automatic INDEL reconstruction:** Infers ancestral gap states via a binary alignment model (`JC2` in IQ-TREE) and safely handles gap-free alignments.
-- **ModelFinder & multithreading:** Automatically selects the best-fit substitution model via [ModelFinder](https://doi.org/10.1038/nmeth.4285) (or uses a user-specified model) with multi-threaded IQ-TREE execution.
-- **Site-wise uncertainty & AltAll support:** Exports sorted candidate posterior probabilities (`sort.tsv`) and full posterior probability tables (`tsv.gz`) for downstream robustness analyses.
-- **Zero-install Colab & browser exploration:** Run in [Google Colab](https://colab.research.google.com/github/YuSugihara/ancseq/blob/main/ancseq_colab.ipynb) with a self-contained offline report (`ancseq_viewer_offline.html`), or inspect results in **[ancseq-viewer](https://yusugihara.github.io/ancseq-viewer/)**.
+1. **Tree inference (`00_tree/`)** — Builds a maximum-likelihood phylogeny using IQ-TREE with [ModelFinder](https://doi.org/10.1038/nmeth.4285) (`-m MFP`) and ultrafast bootstrap (`-B`) or SH-aLRT (`--fast`), or uses an existing tree via `--asr-only`.
+2. **Ancestral state reconstruction (`10_asr/`)** — Reuses the selected substitution model (`-m`) and tree (`-te`) with empirical Bayes (`-asr`) and `-keep_empty_seq` (with optional `-o` outgroup rooting).
+3. **INDEL reconstruction & merge (`20_indels/` → `30_result/`)** — Encodes gaps into a binary `0/1` alignment and reconstructs ancestral gap probabilities (`-st BIN -blscale -m JC2`), or assigns `p_gap = 0` when the alignment is gap-free, then merges state and gap probabilities into gapped/ungapped FASTAs and probability tables.
+
+### Key Features
+
+- **Unified sequence + gap reconstruction:** Produces gap-aware ancestral FASTAs (`p_gap > --min-gap-prob`), ungapped FASTAs, sorted ambiguous-state reports (`sort.tsv`), and full posterior tables (`tsv.gz`).
+- **DNA, amino acid, and codon support:** Runs full codon models (`-m CODON`) or rapidly approximates 64-codon posterior probabilities from nucleotide posteriors in `--mode DNA`.
+- **Reproducible by design:** Records `ancseq` and IQ-TREE versions, timestamps, and exact commands in `run_info.txt`, and supports multi-threaded execution.
+- **From inference to experiment:** Run locally via CLI or zero-install in [Google Colab](https://colab.research.google.com/github/YuSugihara/ancseq/blob/main/ancseq_colab.ipynb), then inspect ambiguities, AltAll alternatives, branch mutations, and 3D structures in [ancseq-viewer](https://yusugihara.github.io/ancseq-viewer/).
 
 ## Citation
 
 If you use `ancseq` in your research, please cite:
 
 Sugihara Y, Kourelis J, Contreras MP, Pai H, Harant A, Selvaraj M, Toghani A, Martínez-Anaya C\*, Kamoun S\* (2025) [Helper NLR immune protein NRC3 evolved to evade inhibition by a cyst nematode virulence effector](https://doi.org/10.1371/journal.pgen.1011653). *PLOS Genetics* 21(4): e1011653. [https://doi.org/10.1371/journal.pgen.1011653](https://doi.org/10.1371/journal.pgen.1011653) (\*Corresponding authors)
+
+> **Example Methods phrasing:** *"Ancestral sequences and gap states were reconstructed using `ancseq` (Sugihara et al., 2025) with IQ-TREE ([Minh et al., 2020](https://doi.org/10.1093/molbev/msaa015))."*
 
 ## Quick Start
 
@@ -50,6 +57,8 @@ Inspect `ancseq` output folders or Google Colab `ancseq_results.zip` archives di
 - Interactive phylogenetic tree with automatic bootstrap mapping, node mean posterior probability coloring, and live site-mutation mapping.
 - Site-wise posterior probability plots and tables with real-time Ambiguity (`2nd PP`, default `0.20`) and Gap (`min-gap-prob`, default `0.50`) sliders.
 - Branch & node comparison, live AltAll sequence design, synchronized Tree + MSA viewer, on-the-fly DNA → Codon/AA views, and 3D `.pdb`/`.cif` structure mapping.
+
+[![ancseq-viewer interactive demo](https://raw.githubusercontent.com/YuSugihara/ancseq-viewer/main/assets/demo.gif?v=70fcf42)](https://yusugihara.github.io/ancseq-viewer/)
 
 ## Installation
 
@@ -188,16 +197,10 @@ OUT_DIR/
 
 </details>
 
-## Workflow
-
-<img src="images/ancseq_workflow.png" alt="ancseq workflow diagram" width="420">
-
-1. **Tree reconstruction (`00_tree/`)** — Runs IQ-TREE with ModelFinder (`-m MFP`) and ultrafast bootstrap (`-B`) or SH-aLRT (`--alrt --fast`). Skipped if `--asr-only` is provided.
-2. **Ancestral state reconstruction (`10_asr/`)** — Reuses the selected substitution model (`-m`) and tree (`-te`) with empirical Bayes (`-asr`) and `-keep_empty_seq` (plus `-o` if `--outgroup` is set).
-3. **INDEL reconstruction (`20_indels/`)** — Converts gaps into a binary `0/1` alignment and reconstructs ancestral gap probabilities with IQ-TREE (`-st BIN -blscale -m JC2`), or synthesizes `p_1 = 0` when the alignment has no gaps, then merges everything into `30_result/`.
+## Method Details
 
 <details>
-<summary>Detailed IQ-TREE commands (Steps 1–3)</summary>
+<summary>Detailed IQ-TREE commands (Steps 1–3) and literature references</summary>
 
 **Step 1 — Phylogenetic tree inference (default vs. `--fast`):**
 ```bash
