@@ -7,7 +7,7 @@
 
 **ancseq** is a command-line tool that uses [IQ-TREE](https://doi.org/10.1093/molbev/msaa015) to reconstruct ancestral nucleotide, amino acid, and codon sequences from a multiple sequence alignment, together with empirical Bayesian gap-state inference and site-wise posterior probabilities.
 
-[Quick Start](#quick-start) · [Interactive Viewer](#interactive-viewer) · [Installation](#installation) · [Usage](#usage) · [Outputs](#outputs) · [Workflow](#workflow) · [Citation](#citation)
+[Citation](#citation) · [Quick Start](#quick-start) · [Interactive Viewer](#interactive-viewer) · [Installation](#installation) · [Usage](#usage) · [Outputs](#outputs) · [Workflow](#workflow)
 
 [![ancseq-viewer interactive demo](https://raw.githubusercontent.com/YuSugihara/ancseq-viewer/main/assets/demo.gif?v=70fcf42)](https://yusugihara.github.io/ancseq-viewer/)
 
@@ -18,6 +18,12 @@
 - **ModelFinder & multithreading:** Automatically selects the best-fit substitution model via [ModelFinder](https://doi.org/10.1038/nmeth.4285) (or uses a user-specified model) with multi-threaded IQ-TREE execution.
 - **Site-wise uncertainty & AltAll support:** Exports sorted candidate posterior probabilities (`sort.tsv`) and full posterior probability tables (`tsv.gz`) for downstream robustness analyses.
 - **Zero-install Colab & browser exploration:** Run in [Google Colab](https://colab.research.google.com/github/YuSugihara/ancseq/blob/main/ancseq_colab.ipynb) with a self-contained offline report (`ancseq_viewer_offline.html`), or inspect results in **[ancseq-viewer](https://yusugihara.github.io/ancseq-viewer/)**.
+
+## Citation
+
+If you use `ancseq` in your research, please cite:
+
+Sugihara Y, Kourelis J, Contreras MP, Pai H, Harant A, Selvaraj M, Toghani A, Martínez-Anaya C\*, Kamoun S\* (2025) [Helper NLR immune protein NRC3 evolved to evade inhibition by a cyst nematode virulence effector](https://doi.org/10.1371/journal.pgen.1011653). *PLOS Genetics* 21(4): e1011653. [https://doi.org/10.1371/journal.pgen.1011653](https://doi.org/10.1371/journal.pgen.1011653) (\*Corresponding authors)
 
 ## Quick Start
 
@@ -238,27 +244,3 @@ For codon index $j$ (1-based), the corresponding nucleotide columns are $j_1 = 3
 $$P_j(xyz) = p_{j_1, x} \cdot p_{j_2, y} \cdot p_{j_3, z}$$
 
 For example, methionine (`ATG`) at codon $j$ is computed as $P_j(\text{ATG}) = p_{j_1, A} \cdot p_{j_2, T} \cdot p_{j_3, G}$. While this ignores intra-codon positional dependence modeled by full codon substitution matrices, it is fast and practical for large alignments.
-
-## Citation
-
-If you use `ancseq` in your research, please cite:
-
-Sugihara Y, Kourelis J, Contreras MP, Pai H, Harant A, Selvaraj M, Toghani A, Martínez-Anaya C\*, Kamoun S\* (2025) [Helper NLR immune protein NRC3 evolved to evade inhibition by a cyst nematode virulence effector](https://doi.org/10.1371/journal.pgen.1011653). *PLOS Genetics* 21(4): e1011653. [https://doi.org/10.1371/journal.pgen.1011653](https://doi.org/10.1371/journal.pgen.1011653) (\*Corresponding authors)
-
-<details>
-<summary>BibTeX</summary>
-
-```bibtex
-@article{sugihara2025helper,
-  title   = {Helper {NLR} immune protein {NRC3} evolved to evade inhibition by a cyst nematode virulence effector},
-  author  = {Sugihara, Yu and Kourelis, Jiorgos and Contreras, Mauricio P. and Pai, Hsuan and Harant, Adeline and Selvaraj, Muniyandi and Toghani, AmirAli and Mart{\'\i}nez-Anaya, Claudia and Kamoun, Sophien},
-  journal = {PLOS Genetics},
-  volume  = {21},
-  number  = {4},
-  pages   = {e1011653},
-  year    = {2025},
-  doi     = {10.1371/journal.pgen.1011653}
-}
-```
-
-</details>
