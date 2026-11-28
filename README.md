@@ -1,11 +1,11 @@
 # ancseq
-#### Version 1.4.1
+#### Version 1.4.2
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YuSugihara/ancseq/blob/main/ancseq_colab.ipynb)
 [![Interactive Viewer](https://img.shields.io/badge/Interactive_Viewer-ancseq--viewer-0f766e)](https://yusugihara.github.io/ancseq-viewer/)
 [![DOI](https://img.shields.io/badge/DOI-10.1371%2Fjournal.pgen.1011653-2563eb)](https://doi.org/10.1371/journal.pgen.1011653)
 
-A CLI and Google Colab pipeline for ancestral DNA, amino acid, and codon sequence reconstruction with gap-state inference using [IQ-TREE](https://doi.org/10.1093/molbev/msaa015).
+A CLI and Google Colab pipeline for ancestral DNA, amino acid, and codon sequence reconstruction with gap-state inference using [IQ-TREE](https://doi.org/10.1093/molbev/msag117).
 
 [Overview](#overview) · [Citation](#citation) · [Quick Start](#quick-start) · [Interactive Viewer](#interactive-viewer) · [Usage](#usage) · [Outputs](#outputs) · [Method Details](#method-details)
 
@@ -57,7 +57,7 @@ Inspect `ancseq` output folders or Google Colab `ancseq_results.zip` archives di
 ## Installation
 
 ### Dependencies
-- [IQ-TREE](http://www.iqtree.org) (must be on `PATH`; included automatically in `ancseq.yml`)
+- [IQ-TREE](https://iqtree.github.io) (v2/v3 supported; IQ-TREE 3.1.4 is included in `ancseq.yml`)
 - Python >= 3.8 with [Biopython](https://biopython.org)
 
 ### Setup with Conda
@@ -107,7 +107,7 @@ ancseq -s test_codon.fasta -m CODON -o out_dir
 $ ancseq -h
 usage: ancseq -s <ALIGNED_FASTA> -m <MODE> -o <OUT_DIR> [-t <INT>]
 
-ancseq version 1.4.1
+ancseq version 1.4.2
 
 options:
   -h, --help         show this help message and exit

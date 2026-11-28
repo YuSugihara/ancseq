@@ -232,80 +232,81 @@ class Ancseq:
             gap = "---" if self.args.mode == "CODON" else "-"
             previous_node = None
             node_sequence = ""
-            for line_10, line_20 in zip(probs_result_10, probs_result_20):
-                if not line_10.startswith("#"):
-                    line_10 = line_10.rstrip("\n")
-                    cols_10 = line_10.split("\t")
-                    if not line_10.startswith("Node\tSite"):
-                        line_20 = line_20.rstrip("\n")
-                        cols_20 = line_20.split("\t")
-                        node_10, node_20 = cols_10[0], cols_20[0]
-                        site_10, site_20 = cols_10[1], cols_20[1]
-                        state = cols_10[2]
-                        probs = [float(p) for p in cols_10[3:]]
-                        p_1 = float(cols_20[4])
-                        if (node_10, site_10) == (node_20, site_20):
-                            if previous_node != node_10 and previous_node is not None:
-                                fasta_with_gap.write(f">{previous_node}\n")
-                                fasta_with_gap.write(f"{node_sequence}\n")
-                                fasta.write(f">{previous_node}\n")
-                                fasta.write(f"{node_sequence.replace('-', '')}\n")
-                                node_sequence = ""
-                            if p_1 > self.args.min_gap_prob:
-                                merged.write(
-                                    "{}\t{}\t{}\t{}\t{:.5f}\n".format(
-                                        node_10,
-                                        site_10,
-                                        gap,
-                                        "\t".join(
-                                            [
-                                                format(round(prob, 4), ".5f")
-                                                for prob in probs
-                                            ]
-                                        ),
-                                        p_1,
-                                    )
+            iter_10 = (l for l in probs_result_10 if l.strip() and not l.startswith("#"))
+            iter_20 = (l for l in probs_result_20 if l.strip() and not l.startswith("#"))
+            for line_10, line_20 in zip(iter_10, iter_20):
+                line_10 = line_10.rstrip("\n")
+                cols_10 = line_10.split("\t")
+                if not line_10.startswith("Node\tSite"):
+                    line_20 = line_20.rstrip("\n")
+                    cols_20 = line_20.split("\t")
+                    node_10, node_20 = cols_10[0], cols_20[0]
+                    site_10, site_20 = cols_10[1], cols_20[1]
+                    state = cols_10[2]
+                    probs = [float(p) for p in cols_10[3:]]
+                    p_1 = float(cols_20[4])
+                    if (node_10, site_10) == (node_20, site_20):
+                        if previous_node != node_10 and previous_node is not None:
+                            fasta_with_gap.write(f">{previous_node}\n")
+                            fasta_with_gap.write(f"{node_sequence}\n")
+                            fasta.write(f">{previous_node}\n")
+                            fasta.write(f"{node_sequence.replace('-', '')}\n")
+                            node_sequence = ""
+                        if p_1 > self.args.min_gap_prob:
+                            merged.write(
+                                "{}\t{}\t{}\t{}\t{:.5f}\n".format(
+                                    node_10,
+                                    site_10,
+                                    gap,
+                                    "\t".join(
+                                        [
+                                            format(round(prob, 4), ".5f")
+                                            for prob in probs
+                                        ]
+                                    ),
+                                    p_1,
                                 )
-                                node_sequence += gap
-                            else:
-                                if set(state) == {"-"}:
-                                    state = state_labels[probs.index(max(probs))]
-                                merged.write(
-                                    "{}\t{}\t{}\t{}\t{:.5f}\n".format(
-                                        node_10,
-                                        site_10,
-                                        state,
-                                        "\t".join(
-                                            [
-                                                format(round(prob, 4), ".5f")
-                                                for prob in probs
-                                            ]
-                                        ),
-                                        p_1,
-                                    )
-                                )
-                                node_sequence += state
-                            previous_node = node_10
+                            )
+                            node_sequence += gap
                         else:
-                            print(line_10)
-                            print(line_20)
-                            print(
-                                time_stamp(),
-                                f"{probs_result_10} and {probs_result_20} did not much.",
-                                file=sys.stderr,
-                                flush=True,
+                            if set(state) == {"-"}:
+                                state = state_labels[probs.index(max(probs))]
+                            merged.write(
+                                "{}\t{}\t{}\t{}\t{:.5f}\n".format(
+                                    node_10,
+                                    site_10,
+                                    state,
+                                    "\t".join(
+                                        [
+                                            format(round(prob, 4), ".5f")
+                                            for prob in probs
+                                        ]
+                                    ),
+                                    p_1,
+                                )
                             )
-                            sys.exit(1)
+                            node_sequence += state
+                        previous_node = node_10
                     else:
-                        state_labels = [p.replace("p_", "") for p in cols_10[3:]]
-                        merged.write(
-                            "Node\tSite\tState\t{}\t{}\n".format(
-                                "\t".join([p.replace("p_", "") for p in cols_10[3:]]),
-                                gap,
-                            )
+                        print(line_10)
+                        print(line_20)
+                        print(
+                            time_stamp(),
+                            f"{probs_result_10} and {probs_result_20} did not much.",
+                            file=sys.stderr,
+                            flush=True,
                         )
-                        previous_node = None
-                        node_sequence = ""
+                        sys.exit(1)
+                else:
+                    state_labels = [p.replace("p_", "") for p in cols_10[3:]]
+                    merged.write(
+                        "Node\tSite\tState\t{}\t{}\n".format(
+                            "\t".join([p.replace("p_", "") for p in cols_10[3:]]),
+                            gap,
+                        )
+                    )
+                    previous_node = None
+                    node_sequence = ""
             if previous_node is not None:
                 fasta_with_gap.write(f">{previous_node}\n")
                 fasta_with_gap.write(f"{node_sequence}\n")
