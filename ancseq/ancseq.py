@@ -167,6 +167,28 @@ class Ancseq:
         tree = os.path.join(self.out_dir_00, f"{self.seq_basename}.treefile")
         os.mkdir(self.out_dir_20)
         self.alignment_to_binary()
+        with open(self.binary_file_name) as bf:
+            has_gaps = any("1" in line for line in bf if not line.startswith(">"))
+        if not has_gaps:
+            print(
+                time_stamp(),
+                "No gaps observed in input alignment; skipping binary INDEL inference.",
+                flush=True,
+            )
+            asr_state = os.path.join(self.out_dir_10, f"{self.seq_basename}.state")
+            bin_state = os.path.join(
+                self.out_dir_20, f"{self.seq_basename}.binary.state"
+            )
+            with open(asr_state) as src, open(bin_state, "w") as dst:
+                dst.write("Node\tSite\tState\tp_0\tp_1\n")
+                for line in src:
+                    if not line or line.startswith("#") or line.startswith("Node\tSite"):
+                        continue
+                    cols = line.rstrip("\n").split("\t")
+                    if len(cols) >= 2:
+                        dst.write(f"{cols[0]}\t{cols[1]}\t0\t1.00000\t0.00000\n")
+            print(time_stamp(), "INDEL reconstruction successfully finished.", flush=True)
+            return
         cmd = (
             f"iqtree -asr "
             f"-s {self.binary_file_name} "
@@ -231,7 +253,7 @@ class Ancseq:
                                 node_sequence = ""
                             if p_1 > self.args.min_gap_prob:
                                 merged.write(
-                                    "{}\t{}\t{}\t{}\t{:.4f}\n".format(
+                                    "{}\t{}\t{}\t{}\t{:.5f}\n".format(
                                         node_10,
                                         site_10,
                                         gap,
@@ -249,7 +271,7 @@ class Ancseq:
                                 if set(state) == {"-"}:
                                     state = state_labels[probs.index(max(probs))]
                                 merged.write(
-                                    "{}\t{}\t{}\t{}\t{:.4f}\n".format(
+                                    "{}\t{}\t{}\t{}\t{:.5f}\n".format(
                                         node_10,
                                         site_10,
                                         state,
@@ -338,9 +360,11 @@ class Ancseq:
                         }
                         codon_probs["---"] = (gap_1 + gap_2 + gap_3) / 3
                         codon_sorted = sorted(
-                            codon_probs.items(), key=lambda x: x[1], reverse=True
+                            ((c, p) for c, p in codon_probs.items() if c != "---"),
+                            key=lambda x: x[1],
+                            reverse=True,
                         )
-                        if codon_probs["---"] >= self.args.min_gap_prob:
+                        if codon_probs["---"] > self.args.min_gap_prob:
                             codon_prob.write(
                                 "{}\t{}\t{}\t{}\n".format(
                                     cols[0],
@@ -543,7 +567,7 @@ class Ancseq:
         else:
             self.built_tree()
         if self.args.model == "MFP" and os.path.isfile(
-            f"{self.out_dir_00}/{self.args.seq}.log"
+            os.path.join(self.out_dir_00, f"{self.seq_basename}.log")
         ):
             self.check_best_model()
         self.reconstruct_ancestral_state()
