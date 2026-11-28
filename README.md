@@ -5,73 +5,53 @@
 [![Interactive Viewer](https://img.shields.io/badge/Interactive_Viewer-ancseq--viewer-0f766e)](https://yusugihara.github.io/ancseq-viewer/)
 [![DOI](https://img.shields.io/badge/DOI-10.1371%2Fjournal.pgen.1011653-2563eb)](https://doi.org/10.1371/journal.pgen.1011653)
 
-## Table of contents
-- [What is ancseq?](#what-is-ancseq)
-- [Try ancseq in Google Colab](#try-ancseq-in-google-colab)
-- [Explore results interactively with ancseq-viewer](#explore-results-interactively-with-ancseq-viewer)
-- [Installation](#installation)
-  + [Dependencies](#dependencies)
-  + [Installation using conda](#installation-using-conda)
-- [Usage](#usage)
-  + [Example 1 : Running ancseq for nucleotide sequence alignment](#example-1--running-ancseq-for-nucleotide-sequence-alignment)
-  + [Example 2 : Running ancseq for amino acid sequence alignment](#example-2--running-ancseq-for-amino-acid-sequence-alignment)
-  + [Example 3 : Running ancseq for codon sequence alignment](#example-3--running-ancseq-for-codon-sequence-alignment)
-  + [Example 4 : Running ancseq specifying outgroup](#example-4--running-ancseq-specifying-outgroup)
-  + [Example 5 : Running ancseq with ```--fast``` option](#example-5--running-ancseq-with---fast-option)
-- [Outputs](#outputs)
-- [Workflow in ancseq](#workflow-in-ancseq)
-  + [IQ-TREE command 1 : Building a phylogenetic tree](#iq-tree-command-1)
-  + [IQ-TREE command 2 : Reconstructing ancestral sequences](#iq-tree-command-2)
-  + [IQ-TREE command 3 : Reconstructing ancestral insertions and deletions (INDELs)](#iq-tree-command-3)
-- [How does ancseq calculate codon probabilities in DNA mode?](#how-does-ancseq-calculate-codon-probabilities-in-dna-mode)
+**ancseq** is a command-line tool that uses [IQ-TREE](https://doi.org/10.1093/molbev/msaa015) to reconstruct ancestral nucleotide, amino acid, and codon sequences from a multiple sequence alignment, together with empirical Bayesian gap-state inference and site-wise posterior probabilities.
 
-
-## What is ancseq?
-
-<img src="https://github.com/YuSugihara/ancseq/blob/main/images/ancseq_workflow.png" width=400>
-
-Ancestral sequence reconstruction estimates ancestral states from a multiple sequence alignment. ancseq is a local command-line tool that uses [IQ-TREE](https://doi.org/10.1093/molbev/msaa015) to reconstruct ancestral nucleotide, amino acid, and codon sequences. It also reconstructs ancestral gap states and reports site-wise posterior probabilities.
-
-See the detailed [ancseq workflow](#workflow-in-ancseq) below.
-
-### Key features
-
-* Supports nucleotide, amino acid, and codon sequence alignments.
-* Automatically infers ancestral gap states from gapped input alignments.
-* Supports multithreaded [IQ-TREE](https://doi.org/10.1093/molbev/msaa015) analyses.
-* Uses [ModelFinder](https://doi.org/10.1038/nmeth.4285) by default and accepts user-specified substitution models.
-* Reports site-wise posterior probabilities of ancestral states.
-
-#### Citation
-Sugihara Y, Kourelis J, Contreras MP, Pai H, Harant A, Selvaraj M, Toghani A, Martinez-Anaya C*, Kamoun S* (2025) [Helper NLR immune protein NRC3 evolved to evade inhibition by a cyst nematode virulence effector](https://doi.org/10.1371/journal.pgen.1011653). _PLOS Genetics_, 21:e1011653 *Corresponding authors
-
-
-## Try ancseq in Google Colab
-
-Run ancseq in your browser without installing it locally. Upload one aligned FASTA file, configure the analysis, run ancseq, and download the results.
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YuSugihara/ancseq/blob/main/ancseq_colab.ipynb)
-
-
-## Explore results interactively with ancseq-viewer
-
-Explore `ancseq` output folders or Google Colab `ancseq_results.zip` archives directly in your browser (100% client-side, no data uploaded) — inspect site-wise posterior probabilities, map mutations onto the phylogenetic tree, compare branches, explore aligned Tree + MSA, and project probabilities & mutations onto 3D `.pdb`/`.cif` structures ([repository](https://github.com/YuSugihara/ancseq-viewer)).
-
-[![Interactive Viewer](https://img.shields.io/badge/Interactive_Viewer-ancseq--viewer-0f766e)](https://yusugihara.github.io/ancseq-viewer/)
+[Quick Start](#quick-start) · [Interactive Viewer](#interactive-viewer) · [Installation](#installation) · [Usage](#usage) · [Outputs](#outputs) · [Workflow](#workflow) · [Citation](#citation)
 
 [![ancseq-viewer interactive demo](https://raw.githubusercontent.com/YuSugihara/ancseq-viewer/main/assets/demo.gif?v=70fcf42)](https://yusugihara.github.io/ancseq-viewer/)
 
+## Key Features
+
+- **DNA, amino acid, and codon ASR:** Reconstruct ancestral states across all three sequence types, or compute codon posterior probabilities directly from DNA mode (`--mode DNA`).
+- **Automatic INDEL reconstruction:** Infers ancestral gap states via a binary alignment model (`JC2` in IQ-TREE) and safely handles gap-free alignments.
+- **ModelFinder & multithreading:** Automatically selects the best-fit substitution model via [ModelFinder](https://doi.org/10.1038/nmeth.4285) (or uses a user-specified model) with multi-threaded IQ-TREE execution.
+- **Site-wise uncertainty & AltAll support:** Exports sorted candidate posterior probabilities (`sort.tsv`) and full posterior probability tables (`tsv.gz`) for downstream robustness analyses.
+- **Zero-install Colab & browser exploration:** Run in [Google Colab](https://colab.research.google.com/github/YuSugihara/ancseq/blob/main/ancseq_colab.ipynb) with a self-contained offline report (`ancseq_viewer_offline.html`), or inspect results in **[ancseq-viewer](https://yusugihara.github.io/ancseq-viewer/)**.
+
+## Quick Start
+
+### Option A: Run in Google Colab (No Installation)
+1. Open the [ancseq Google Colab notebook](https://colab.research.google.com/github/YuSugihara/ancseq/blob/main/ancseq_colab.ipynb) (CPU runtime is sufficient).
+2. Upload one aligned FASTA file and run the four cells top-to-bottom.
+3. Download `ancseq_results.zip`, which automatically bundles an offline `ancseq_viewer_offline.html` report alongside all raw outputs.
+
+### Option B: Run Locally via CLI (conda)
+```bash
+git clone https://github.com/YuSugihara/ancseq.git
+cd ancseq
+conda env create -f ancseq.yml
+conda activate ancseq
+pip install .
+
+ancseq -s aligned_seqs.fasta -m AA -o out_dir --outgroup OUTGROUP_ID
+```
+
+## Interactive Viewer
+
+Inspect `ancseq` output folders or Google Colab `ancseq_results.zip` archives directly in your browser using **[ancseq-viewer](https://yusugihara.github.io/ancseq-viewer/)** (100% client-side; no sequences or trees are ever uploaded — [repository](https://github.com/YuSugihara/ancseq-viewer)):
+
+- Interactive phylogenetic tree with automatic bootstrap mapping, node mean posterior probability coloring, and live site-mutation mapping.
+- Site-wise posterior probability plots and tables with real-time Ambiguity (`2nd PP`, default `0.20`) and Gap (`min-gap-prob`, default `0.50`) sliders.
+- Branch & node comparison, live AltAll sequence design, synchronized Tree + MSA viewer, on-the-fly DNA → Codon/AA views, and 3D `.pdb`/`.cif` structure mapping.
 
 ## Installation
+
 ### Dependencies
-#### Software
-- [IQ-TREE](http://www.iqtree.org) (must be on PATH)
+- [IQ-TREE](http://www.iqtree.org) (must be on `PATH`; included automatically in `ancseq.yml`)
+- Python >= 3.8 with [Biopython](https://biopython.org)
 
-#### Python (>=3.8) libraries
-- [biopython](https://biopython.org)
-
-### Installation using conda
-You can install ancseq with the dependencies using [anaconda](https://www.anaconda.com).
+### Setup with Conda
 ```bash
 git clone https://github.com/YuSugihara/ancseq.git
 cd ancseq
@@ -79,15 +59,42 @@ conda env create -f ancseq.yml
 conda activate ancseq
 pip install .
 ```
-Note: IQ-TREE is installed via ancseq.yml, so no separate installation is needed. After activating the environment you can verify with:
-```
+Verify that IQ-TREE is available:
+```bash
 iqtree -h
 ```
-If you install ancseq outside this conda environment, install IQ-TREE separately and ensure its executable is on PATH.
+If installing outside `ancseq.yml`, install IQ-TREE separately and ensure the `iqtree` executable is on your `PATH`.
 
 ## Usage
 
+> [!TIP]
+> **Specify `--outgroup` whenever possible.** IQ-TREE converts rooted trees to unrooted trees during ASR by default, which can cause ancestor–descendant polarity around the root to be misinterpreted during visualization.
+
+Required arguments for every run: `-s` (aligned FASTA), `-m` (`DNA`, `AA`, or `CODON`), and `-o` (non-existing output directory).
+
+### Examples
 ```bash
+# Nucleotide sequences (also computes codon probabilities in DNA mode)
+ancseq -s test_nuc.fasta -m DNA -o out_dir
+
+# Amino acid sequences
+ancseq -s test_aa.fasta -m AA -o out_dir
+
+# Specifying an outgroup (recommended)
+ancseq -s test_nuc.fasta -m DNA --outgroup seq_id -o out_dir
+
+# Fast tree search (IQ-TREE -fast / SH-aLRT)
+ancseq -s test_nuc.fasta -m DNA -o out_dir --fast
+
+# Full codon substitution model
+ancseq -s test_codon.fasta -m CODON -o out_dir
+```
+
+> [!WARNING]
+> IQ-TREE codon substitution models (`-m CODON`) can be slow on large alignments. In most cases, running `--mode DNA` is much faster because `ancseq` still computes approximate codon posterior probabilities from nucleotide posteriors.
+
+### CLI Options
+```text
 $ ancseq -h
 usage: ancseq -s <ALIGNED_FASTA> -m <MODE> -o <OUT_DIR> [-t <INT>]
 
@@ -112,299 +119,146 @@ options:
   -v, --version      show program's version number and exit
 ```
 
-**⚠️ We recommend specifying an outgroup to avoid misinterpretation of ancestral states. See [Example 4](#example-4--running-ancseq-specifying-outgroup).**
-
-+ [Example 1 : Running ancseq for nucleotide sequence alignment](#example-1--running-ancseq-for-nucleotide-sequence-alignment)
-+ [Example 2 : Running ancseq for amino acid sequence alignment](#example-2--running-ancseq-for-amino-acid-sequence-alignment)
-+ [Example 3 : Running ancseq for codon sequence alignment](#example-3--running-ancseq-for-codon-sequence-alignment)
-+ [Example 4 : Running ancseq specifying outgroup](#example-4--running-ancseq-specifying-outgroup)
-+ [Example 5 : Running ancseq with --fast option](#example-5--running-ancseq-with---fast-option)
-
-
-### Example 1 : Running ancseq for nucleotide sequence alignment
-```
-ancseq -s test_nuc.fasta \
-       -m DNA \
-       -o out_dir
-```
-
-`-s` : Nucleotide sequence alignment in fasta format.
-
-`-m` : Sequence type.
-
-`-o` : Name of the output directory. The given name should not exist.
-
-### Example 2 : Running ancseq for amino acid sequence alignment
-
-```bash
-ancseq -s test_aa.fasta \
-       -m AA \
-       -o out_dir
-```
-
-`-s` : Amino acid sequence alignment in fasta format.
-
-`-m` : Sequence type.
-
-`-o` : Name of the output directory. The given name should not exist.
-
-### Example 3 : Running ancseq for codon sequence alignment
-
-⚠️ **WARNING** IQ-TREE implements codon substitution models. However, it might take too long to build a phylogenetic tree depending on the alignment you input. In that case, we recommend running ancseq in DNA mode. ancseq can calculate the probabilities of each codon in DNA mode.
-
-```bash
-ancseq -s test_codon.fasta \
-       -m CODON \
-       -o out_dir
-```
-
-`-s` : Codon sequence alignment in fasta format.
-
-`-m` : Sequence type.
-
-`-o` : Name of the output directory. The given name should not exist.
-
-### Example 4 : Running ancseq specifying outgroup
-
-You can reconstruct the ancestral states without specifying an outgroup. However, the ancestral states of a node may be misinterpreted when you visualize the tree. Therefore, we recommend specifying an outgroup to avoid misinterpretation. IQ-TREE converts the rooted tree to an unrooted tree by default.
-
-```
-ancseq -s test_nuc.fasta \
-       -m DNA \
-       --outgroup seq_id \
-       -o out_dir
-```
-
-`-s` : Nucleotide sequence alignment in fasta format.
-
-`-m` : Sequence type.
-
-`--outgroup` : Sequence ID of outgroup.
-
-`-o` : Name of the output directory. The given name should not exist.
-
-### Example 5 : Running ancseq with ```--fast``` option
-
-```bash
-ancseq -s test_nuc.fasta \
-       -m DNA \
-       -o out_dir \
-       --fast
-```
-
-`-s` : Nucleotide sequence alignment in fasta format.
-
-`-m` : Sequence type.
-
-`-o` : Name of the output directory. The given name should not exist.
-
-`--fast` : Fast search to resemble FastTree (IQ-TREE -fast).
-
 ## Outputs
-Inside of `OUT_DIR` is like below.
-```
+
+Final merged results are written to `OUT_DIR/30_result/`, alongside tree files in `00_tree/` and run provenance in `run_info.txt`. You can drop the entire `OUT_DIR` folder directly into [ancseq-viewer](https://yusugihara.github.io/ancseq-viewer/) for interactive inspection.
+
+| File / Directory | Description |
+| :--- | :--- |
+| `run_info.txt` | `ancseq` & IQ-TREE versions, start timestamp (with timezone), and full CLI command |
+| `00_tree/*.treefile` | Maximum-likelihood phylogenetic tree with bootstrap / SH-aLRT support values |
+| `30_result/ancestral_state_result.treefile` | ASR phylogenetic tree labeled with internal node IDs (`Node1`, `Node2`, ...) |
+| `30_result/ancestral_state_result.fasta` | Reconstructed ancestral sequences without gaps |
+| `30_result/ancestral_state_result_with_gap.fasta` | Reconstructed ancestral sequences with inferred gaps (`p_gap > min-gap-prob`) |
+| `30_result/ancestral_state_result.sort.tsv` | Top candidate states and posterior probabilities per site (sorted descending) |
+| `30_result/ancestral_state_result.tsv.gz` | Complete merged site-wise posterior probabilities and gap probabilities |
+| `30_result/ancestral_state_result.codon_prob.tsv.gz` | Site-wise codon probabilities in `DNA` mode (unless `--stop-codon-prob` is set) |
+
+<details>
+<summary>Full output directory structure (including intermediate <code>00_tree</code>, <code>10_asr</code>, and <code>20_indels</code> directories)</summary>
+
+```text
+OUT_DIR/
 ├── run_info.txt
-├── 00_tree
-│  ├── 00_iqtree.err
-│  ├── 00_iqtree.out
-│  ├── test_nuc.fasta
-│  ├── test_nuc.fasta.bionj
-│  ├── test_nuc.fasta.ckp.gz
-│  ├── test_nuc.fasta.contree
-│  ├── test_nuc.fasta.iqtree
-│  ├── test_nuc.fasta.log
-│  ├── test_nuc.fasta.mldist
-│  ├── test_nuc.fasta.model.gz
-│  ├── test_nuc.fasta.splits.nex
-│  └── test_nuc.fasta.treefile
-├── 10_asr
-│  ├── 10_iqtree.err
-│  ├── 10_iqtree.out
-│  ├── test_nuc.fasta
-│  ├── test_nuc.fasta.ckp.gz
-│  ├── test_nuc.fasta.iqtree
-│  ├── test_nuc.fasta.log
-│  ├── test_nuc.fasta.state.gz
-│  └── test_nuc.fasta.treefile
-├── 20_indels
-│  ├── 20_iqtree.err
-│  ├── 20_iqtree.out
-│  ├── test_nuc.fasta.binary
-│  ├── test_nuc.fasta.binary.ckp.gz
-│  ├── test_nuc.fasta.binary.iqtree
-│  ├── test_nuc.fasta.binary.log
-│  ├── test_nuc.fasta.binary.state.gz
-│  └── test_nuc.fasta.binary.treefile
-└── 30_result
-   ├── ancestral_state_result.treefile
-   ├── ancestral_state_result.fasta
-   ├── ancestral_state_result_with_gap.fasta
-   ├── ancestral_state_result.sort.tsv
-   ├── ancestral_state_result.tsv.gz
-   └── ancestral_state_result.codon_prob.tsv.gz
+├── 00_tree/
+│   ├── 00_iqtree.err
+│   ├── 00_iqtree.out
+│   ├── <seq>
+│   ├── <seq>.bionj
+│   ├── <seq>.ckp.gz
+│   ├── <seq>.contree
+│   ├── <seq>.iqtree
+│   ├── <seq>.log
+│   ├── <seq>.mldist
+│   ├── <seq>.model.gz
+│   ├── <seq>.splits.nex
+│   └── <seq>.treefile
+├── 10_asr/
+│   ├── 10_iqtree.err
+│   ├── 10_iqtree.out
+│   ├── <seq>
+│   ├── <seq>.ckp.gz
+│   ├── <seq>.iqtree
+│   ├── <seq>.log
+│   ├── <seq>.state.gz
+│   └── <seq>.treefile
+├── 20_indels/
+│   ├── 20_iqtree.err
+│   ├── 20_iqtree.out
+│   ├── <seq>.binary
+│   ├── <seq>.binary.ckp.gz
+│   ├── <seq>.binary.iqtree
+│   ├── <seq>.binary.log
+│   ├── <seq>.binary.state.gz
+│   └── <seq>.binary.treefile
+└── 30_result/
+    ├── ancestral_state_result.treefile
+    ├── ancestral_state_result.fasta
+    ├── ancestral_state_result_with_gap.fasta
+    ├── ancestral_state_result.sort.tsv
+    ├── ancestral_state_result.tsv.gz
+    └── ancestral_state_result.codon_prob.tsv.gz
 ```
-- `run_info.txt` in the output directory records the ancseq and IQ-TREE versions, start time (with time zone), and command.
-- The phylogenetic tree reconstructed by IQ-TREE can be found in `00_tree`.
-- The results of the ancestral sequence reconstruction can be found in `30_result`.
-  + `ancestral_state_result.treefile`: Phylogenetic tree with the node labels.
-  + `ancestral_state_result.fasta`: FASTA file of the ancestral sequences without gaps.
-  + `ancestral_state_result_with_gap.fasta`: FASTA file of the ancestral sequences with gaps.
-  + `ancestral_state_result.sort.tsv` : Site-wise posterior probabilities of ancestral states.
 
-### Interactive Visualization (`ancseq-viewer`)
+</details>
 
-Explore your `OUT_DIR` folder or Google Colab `ancseq_results.zip` directly in your browser (100% client-side, no data uploaded) using **[ancseq-viewer](https://yusugihara.github.io/ancseq-viewer/)**:
-- Inspect the phylogenetic tree, site-wise posterior probabilities, and dynamically tune `--min-prob` / `--min-gap-prob`.
-- Map single-site mutations onto the tree, compare any ancestor–descendant pair, design AltAll sequences, view aligned Tree + MSA, and project probabilities or mutations onto 3D `.pdb`/`.cif` structures.
+## Workflow
 
-## Workflow in ancseq
+<img src="images/ancseq_workflow.png" alt="ancseq workflow diagram" width="420">
 
-<img src="https://github.com/YuSugihara/ancseq/blob/main/images/ancseq_workflow.png" width=400>
+1. **Tree reconstruction (`00_tree/`)** — Runs IQ-TREE with ModelFinder (`-m MFP`) and ultrafast bootstrap (`-B`) or SH-aLRT (`--alrt --fast`). Skipped if `--asr-only` is provided.
+2. **Ancestral state reconstruction (`10_asr/`)** — Reuses the selected substitution model (`-m`) and tree (`-te`) with empirical Bayes (`-asr`) and `-keep_empty_seq` (plus `-o` if `--outgroup` is set).
+3. **INDEL reconstruction (`20_indels/`)** — Converts gaps into a binary `0/1` alignment and reconstructs ancestral gap probabilities with IQ-TREE (`-st BIN -blscale -m JC2`), or synthesizes `p_1 = 0` when the alignment has no gaps, then merges everything into `30_result/`.
 
-- [IQ-TREE command 1](#iq-tree-command-1) : Building a phylogenetic tree.
-- [IQ-TREE command 2](#iq-tree-command-2) : Reconstructing ancestral sequences.
-- [IQ-TREE command 3](#iq-tree-command-3) : Reconstructing insertions and deletions (INDELs).
+<details>
+<summary>Detailed IQ-TREE commands (Steps 1–3)</summary>
 
-### IQ-TREE command 1
-
+**Step 1 — Phylogenetic tree inference (default vs. `--fast`):**
 ```bash
-iqtree -s ${INPUT_FASTA} \
-       -st ${SEQ_TYPE} \
-       -T ${NUM_THREADS} \
-       -B ${NUM_BOOTSTRAP} \
-       -m MFP \
-       1> /OUT_DIR/00_tree/00_iqtree.out \
-       2> /OUT_DIR/00_tree/00_iqtree.err
+# Default
+iqtree -s ${INPUT_FASTA} -st ${SEQ_TYPE} -T ${NUM_THREADS} -B ${NUM_BOOTSTRAP} -m MFP \
+       1> OUT_DIR/00_tree/00_iqtree.out 2> OUT_DIR/00_tree/00_iqtree.err
+
+# With --fast (resembles FastTree using SH-aLRT)
+iqtree -s ${INPUT_FASTA} -st ${SEQ_TYPE} -T ${NUM_THREADS} --alrt ${NUM_BOOTSTRAP} -m MFP --fast \
+       1> OUT_DIR/00_tree/00_iqtree.out 2> OUT_DIR/00_tree/00_iqtree.err
 ```
 
-`-s` : Sequence alignment in fasta format.
-
-`-st` : Sequence type.
-
-`-T` : Number of threads.
-
-`-B` : Replicates for ultrafast bootstrap.
-
-`-m MFP` : Extended model selection followed by tree inference.
-
-If you specify the ```--fast``` option in ancseq, the IQ-TREE command 1 will change as follows.
-
+**Step 2 — Ancestral state reconstruction (`-asr`):**
 ```bash
-iqtree -s ${INPUT_FASTA} \
-       -st ${SEQ_TYPE} \
-       -T ${NUM_THREADS} \
-       --alrt ${NUM_BOOTSTRAP} \
-       -m MFP \
-       --fast \
-       1> /OUT_DIR/00_tree/00_iqtree.out \
-       2> /OUT_DIR/00_tree/00_iqtree.err
+iqtree -asr -s ${INPUT_FASTA} -te OUT_DIR/00_tree/${SEQ_BASENAME}.treefile \
+       -st ${SEQ_TYPE} -T ${NUM_THREADS} -m ${MODEL} [-o ${OUTGROUP}] -keep_empty_seq \
+       1> OUT_DIR/10_asr/10_iqtree.out 2> OUT_DIR/10_asr/10_iqtree.err
 ```
 
-`-s` : Sequence alignment in fasta format.
-
-`-st` : Sequence type.
-
-`-T` : Number of threads.
-
-`--alrt` : Replicates for SH approximate likelihood ratio test.
-
-`-m MFP` : Extended model selection followed by tree inference.
-
-`--fast` : Fast search to resemble FastTree.
-
-### IQ-TREE command 2
-
+**Step 3 — Binary INDEL reconstruction (`-st BIN -blscale -m JC2`):**
 ```bash
-iqtree -asr \
-       -s ${INPUT_FASTA} \
-       -te /OUT_DIR/00_tree/${INPUT_FASTA}.treefile \
-       -st ${SEQ_TYPE} \
-       -T ${NUM_THREADS} \
-       -m ${MODEL} \
-       -o ${OUTGROUP} \
-       -keep_empty_seq \
-       1> /OUT_DIR/10_asr/10_iqtree.out \
-       2> /OUT_DIR/10_asr/10_iqtree.err
+iqtree -asr -s ${INPUT_FASTA}.binary -te OUT_DIR/00_tree/${SEQ_BASENAME}.treefile \
+       -st BIN -T ${NUM_THREADS} -blscale -m JC2 [-o ${OUTGROUP}] -keep_empty_seq \
+       1> OUT_DIR/20_indels/20_iqtree.out 2> OUT_DIR/20_indels/20_iqtree.err
 ```
 
-`-asr` : Ancestral state reconstruction by empirical Bayes.
+- `-asr`: Empirical Bayesian ancestral state reconstruction.
+- `-blscale`: Scales branch lengths of `-te` by a single factor estimated from the binary gap alignment.
+- `-m JC2`: Jukes-Cantor binary state model for gap (`1`) / non-gap (`0`) inference.
+- `-keep_empty_seq`: Retains sequences whose columns may contain only gaps in partitions.
 
-`-s` : Sequence alignment in fasta format.
+#### Method References
+1. Aadland K, Pugh C, Kolaczkowski B. 2019. High-Throughput Reconstruction of Ancestral Protein Sequence, Structure, and Molecular Function. *Methods in Molecular Biology*, 135–170. DOI: [10.1007/978-1-4939-8736-8_8](https://doi.org/10.1007/978-1-4939-8736-8_8).
+2. VanAntwerp J, Finneran P, Dolgikh B, Woldring D. 2022. Ancestral Sequence Reconstruction and Alternate Amino Acid States Guide Protein Library Design for Directed Evolution. *Methods in Molecular Biology*, 75–86. DOI: [10.1007/978-1-0716-2285-8_4](https://doi.org/10.1007/978-1-0716-2285-8_4).
 
-`-te` : Tree file.
+</details>
 
-`-st` : Sequence type.
+### How `ancseq` calculates codon probabilities in DNA mode
 
-`-T` : Number of threads.
+In `--mode DNA`, `ancseq` approximates codon posterior probabilities from the three nucleotide positions under site independence—ideal when a full `--mode CODON` analysis is too slow.
 
-`-m` : Model name.
+For codon index $j$ (1-based), the corresponding nucleotide columns are $j_1 = 3(j - 1) + 1$, $j_2 = 3(j - 1) + 2$, and $j_3 = 3(j - 1) + 3$, giving:
 
-`-o` : Outgroup sequence ID (only present if `--outgroup` was specified).
+$$P_j(xyz) = p_{j_1, x} \cdot p_{j_2, y} \cdot p_{j_3, z}$$
 
-`-keep_empty_seq` : Keep empty sequences in the alignment.
+For example, methionine (`ATG`) at codon $j$ is computed as $P_j(\text{ATG}) = p_{j_1, A} \cdot p_{j_2, T} \cdot p_{j_3, G}$. While this ignores intra-codon positional dependence modeled by full codon substitution matrices, it is fast and practical for large alignments.
 
+## Citation
 
-### IQ-TREE command 3
+If you use `ancseq` in your research, please cite:
 
-```bash
-iqtree -asr \
-       -s ${INPUT_FASTA}.binary \
-       -te /OUT_DIR/00_tree/${INPUT_FASTA}.treefile \
-       -st BIN \
-       -T ${NUM_THREADS} \
-       -blscale \
-       -m JC2 \
-       -o ${OUTGROUP} \
-       -keep_empty_seq \
-       1> /OUT_DIR/20_indels/20_iqtree.out \
-       2> /OUT_DIR/20_indels/20_iqtree.err
+Sugihara Y, Kourelis J, Contreras MP, Pai H, Harant A, Selvaraj M, Toghani A, Martínez-Anaya C\*, Kamoun S\* (2025) [Helper NLR immune protein NRC3 evolved to evade inhibition by a cyst nematode virulence effector](https://doi.org/10.1371/journal.pgen.1011653). *PLOS Genetics* 21(4): e1011653. [https://doi.org/10.1371/journal.pgen.1011653](https://doi.org/10.1371/journal.pgen.1011653) (\*Corresponding authors)
+
+<details>
+<summary>BibTeX</summary>
+
+```bibtex
+@article{sugihara2025helper,
+  title   = {Helper {NLR} immune protein {NRC3} evolved to evade inhibition by a cyst nematode virulence effector},
+  author  = {Sugihara, Yu and Kourelis, Jiorgos and Contreras, Mauricio P. and Pai, Hsuan and Harant, Adeline and Selvaraj, Muniyandi and Toghani, AmirAli and Mart{\'\i}nez-Anaya, Claudia and Kamoun, Sophien},
+  journal = {PLOS Genetics},
+  volume  = {21},
+  number  = {4},
+  pages   = {e1011653},
+  year    = {2025},
+  doi     = {10.1371/journal.pgen.1011653}
+}
 ```
 
-`-asr` : Ancestral state reconstruction by empirical Bayes.
-
-`-s` : Sequence alignment in fasta format.
-
-`-te` : Tree file.
-
-`-st BIN` : Binary sequence type.
-
-`-T` : Number of threads.
-
-`-blscale` : Scale branch lengths of the tree passed via `-te` by a single factor estimated from the binary alignment.
-
-`-m JC2` : Jukes-Cantor type binary model.
-
-`-o` : Sequence ID of the outgroup if you specify the outgroup with `--outgroup`.
-
-`-keep_empty_seq` : Keep empty sequences in the alignment.
-
-#### References
-
-1. Aadland K, Pugh C, Kolaczkowski B. 2019. High-Throughput Reconstruction of Ancestral Protein Sequence, Structure, and Molecular Function. In: Sikosek T ed. Computational Methods in Protein Evolution. Methods in Molecular Biology. New York, NY: Springer, 135–170. DOI: [10.1007/978-1-4939-8736-8_8](https://doi.org/10.1007/978-1-4939-8736-8_8).
-
-2. VanAntwerp J, Finneran P, Dolgikh B, Woldring D. 2022. Ancestral Sequence Reconstruction and Alternate Amino Acid States Guide Protein Library Design for Directed Evolution. In: Traxlmayr MW ed. Yeast Surface Display. Methods in Molecular Biology. New York, NY: Springer US, 75–86. DOI: [10.1007/978-1-0716-2285-8_4](https://doi.org/10.1007/978-1-0716-2285-8_4).
-
-
-## How does ancseq calculate codon probabilities in DNA mode?
-
-In DNA mode, ancseq approximates codon probabilities by multiplying the nucleotide posterior probabilities of the three positions (independence assumption). This is useful when the full IQ-TREE codon model would be too slow.
-
-For codon index j (1-based), the three nucleotide alignment columns are:
-```
-j1 = 3*(j-1)+1
-j2 = 3*(j-1)+2
-j3 = 3*(j-1)+3
-```
-
-Let `p_{j1,X}`, `p_{j2,Y}`, `p_{j3,Z}` be the posterior probabilities of nucleotides X, Y, Z at those three positions.  
-For any codon xyz:
-```
-P_j(xyz) = p_{j1,x} * p_{j2,y} * p_{j3,z}
-```
-
-Example (methionine, ATG):
-```
-P_j(ATG) = p_{j1,A} * p_{j2,T} * p_{j3,G}
-```
-
-This ignores positional dependence modeled in full codon substitution analyses but is fast and practical.
+</details>
