@@ -3,6 +3,7 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YuSugihara/ancseq/blob/main/ancseq_colab.ipynb)
 [![Interactive Viewer](https://img.shields.io/badge/Interactive_Viewer-ancseq--viewer-0f766e)](https://yusugihara.github.io/ancseq-viewer/)
+[![DOI](https://img.shields.io/badge/DOI-10.1371%2Fjournal.pgen.1011653-2563eb)](https://doi.org/10.1371/journal.pgen.1011653)
 
 ## Table of contents
 - [What is ancseq?](#what-is-ancseq)
