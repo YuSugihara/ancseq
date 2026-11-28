@@ -2,10 +2,12 @@
 #### Version 1.4.0
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YuSugihara/ancseq/blob/main/ancseq_colab.ipynb)
+[![Interactive Viewer](https://img.shields.io/badge/Interactive_Viewer-ancseq--viewer-0f766e)](https://yusugihara.github.io/ancseq-viewer/)
 
 ## Table of contents
 - [What is ancseq?](#what-is-ancseq)
 - [Try ancseq in Google Colab](#try-ancseq-in-google-colab)
+- [Explore results interactively with ancseq-viewer](#explore-results-interactively-with-ancseq-viewer)
 - [Installation](#installation)
   + [Dependencies](#dependencies)
   + [Installation using conda](#installation-using-conda)
@@ -48,6 +50,15 @@ Sugihara Y, Kourelis J, Contreras MP, Pai H, Harant A, Selvaraj M, Toghani A, Ma
 Run ancseq in your browser without installing it locally. Upload one aligned FASTA file, configure the analysis, run ancseq, and download the results.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YuSugihara/ancseq/blob/main/ancseq_colab.ipynb)
+
+
+## Explore results interactively with ancseq-viewer
+
+Explore `ancseq` output folders or Google Colab `ancseq_results.zip` archives directly in your browser (100% client-side, no data uploaded) — inspect site-wise posterior probabilities, map mutations onto the phylogenetic tree, compare branches, explore aligned Tree + MSA, and project probabilities & mutations onto 3D `.pdb`/`.cif` structures ([repository](https://github.com/YuSugihara/ancseq-viewer)).
+
+[![Interactive Viewer](https://img.shields.io/badge/Interactive_Viewer-ancseq--viewer-0f766e)](https://yusugihara.github.io/ancseq-viewer/)
+
+[![ancseq-viewer interactive demo](https://raw.githubusercontent.com/YuSugihara/ancseq-viewer/main/assets/demo.gif)](https://yusugihara.github.io/ancseq-viewer/)
 
 
 ## Installation
@@ -238,6 +249,12 @@ Inside of `OUT_DIR` is like below.
   + `ancestral_state_result.fasta`: FASTA file of the ancestral sequences without gaps.
   + `ancestral_state_result_with_gap.fasta`: FASTA file of the ancestral sequences with gaps.
   + `ancestral_state_result.sort.tsv` : Site-wise posterior probabilities of ancestral states.
+
+### Interactive Visualization (`ancseq-viewer`)
+
+Explore your `OUT_DIR` folder or Google Colab `ancseq_results.zip` directly in your browser (100% client-side, no data uploaded) using **[ancseq-viewer](https://yusugihara.github.io/ancseq-viewer/)**:
+- Inspect the phylogenetic tree, site-wise posterior probabilities, and dynamically tune `--min-prob` / `--min-gap-prob`.
+- Map single-site mutations onto the tree, compare any ancestor–descendant pair, design AltAll sequences, view aligned Tree + MSA, and project probabilities or mutations onto 3D `.pdb`/`.cif` structures.
 
 ## Workflow in ancseq
 
