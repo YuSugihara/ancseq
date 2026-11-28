@@ -1,5 +1,5 @@
 # ancseq
-#### Version 1.4.0
+#### Version 1.4.1
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YuSugihara/ancseq/blob/main/ancseq_colab.ipynb)
 [![Interactive Viewer](https://img.shields.io/badge/Interactive_Viewer-ancseq--viewer-0f766e)](https://yusugihara.github.io/ancseq-viewer/)
@@ -90,7 +90,7 @@ If you install ancseq outside this conda environment, install IQ-TREE separately
 $ ancseq -h
 usage: ancseq -s <ALIGNED_FASTA> -m <MODE> -o <OUT_DIR> [-t <INT>]
 
-ancseq version 1.4.0
+ancseq version 1.4.1
 
 options:
   -h, --help         show this help message and exit
