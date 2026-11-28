@@ -24,7 +24,7 @@ A CLI and Google Colab pipeline for ancestral DNA, amino acid, and codon sequenc
 
 If you use `ancseq` in your research, please cite:
 
-Sugihara Y, Kourelis J, Contreras MP, Pai H, Harant A, Selvaraj M, Toghani A, Martínez-Anaya C\*, Kamoun S\* (2025) [Helper NLR immune protein NRC3 evolved to evade inhibition by a cyst nematode virulence effector](https://doi.org/10.1371/journal.pgen.1011653). *PLOS Genetics* 21(4): e1011653. [https://doi.org/10.1371/journal.pgen.1011653](https://doi.org/10.1371/journal.pgen.1011653) (\*Corresponding authors)
+Sugihara Y, Kourelis J, Contreras MP, Pai H, Harant A, Selvaraj M, Toghani A, Martínez-Anaya C\*, Kamoun S\* (2025) [Helper NLR immune protein NRC3 evolved to evade inhibition by a cyst nematode virulence effector](https://doi.org/10.1371/journal.pgen.1011653). *PLOS Genetics* 21(4): e1011653. (\*Corresponding authors)
 
 ## Quick Start
 
