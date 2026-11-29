@@ -1,0 +1,26 @@
+{
+  "upload_type": "software",
+  "license": "GPL-3.0-or-later",
+  "creators": [
+    {
+      "name": "Sugihara, Yu",
+      "orcid": "0000-0001-6042-1091"
+    }
+  ],
+  "keywords": [
+    "ancestral sequence reconstruction",
+    "ancestral protein reconstruction",
+    "phylogenetics",
+    "molecular evolution",
+    "gap-state inference",
+    "IQ-TREE",
+    "bioinformatics"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1371/journal.pgen.1011653",
+      "relation": "isReferencedBy",
+      "resource_type": "publication-article"
+    }
+  ]
+}
