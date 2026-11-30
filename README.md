@@ -52,7 +52,7 @@ Inspect `ancseq` output folders or Google Colab `ancseq_results.zip` archives di
 - Site-wise posterior probability plots and tables with real-time Ambiguity (`2nd PP`, default `0.20`) and Gap (`min-gap-prob`, default `0.50`) sliders.
 - Branch & node comparison, live AltAll sequence design, synchronized Tree + MSA viewer, on-the-fly DNA → Codon/AA views, and 3D `.pdb`/`.cif` structure mapping.
 
-[![ancseq-viewer interactive demo](https://raw.githubusercontent.com/YuSugihara/ancseq-viewer/main/assets/demo.gif?v=8ce8b2a)](https://yusugihara.github.io/ancseq-viewer/)
+[![ancseq-viewer interactive demo](https://raw.githubusercontent.com/YuSugihara/ancseq-viewer/main/assets/demo.gif?v=e0fd036)](https://yusugihara.github.io/ancseq-viewer/)
 
 ## Installation
 
