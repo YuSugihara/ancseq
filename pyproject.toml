@@ -1,9 +1,9 @@
 [project]
 name = "ancseq"
-version = "1.4.2"
+version = "1.5.0"
 description = "Ancestral sequence reconstruction with gap-state inference using IQ-TREE"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 
 authors = [
     { name = "Yu Sugihara", email = "sugihara.yu.85s@kyoto-u.jp" }

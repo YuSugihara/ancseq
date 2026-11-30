@@ -1,27 +1,42 @@
-import sys
 import argparse
-from ancseq.__init__ import __version__
+import sys
+from ancseq import __version__
 
 
-class Params(object):
+class Params:
     """Parameter handler for ancseq command-line interface."""
 
     def __init__(self, program_name: str):
         self.program_name = program_name
 
-    def set_options(self):
-        """Return parsed command-line arguments."""
+    def set_options(self, argv=None):
+        """Parse and validate command-line arguments."""
         if self.program_name == "ancseq":
             parser: argparse.ArgumentParser = self.ancseq_options()
         else:
             raise ValueError(f"Unsupported program_name: {self.program_name}")
 
-        # Show help when no arguments are provided.
-        if len(sys.argv) == 1:
+        # Show help when no arguments are provided on the CLI.
+        if argv is None and len(sys.argv) == 1:
             parser.print_help()
             parser.exit()
 
-        return parser.parse_args()
+        args = parser.parse_args(argv)
+        self._validate_args(parser, args)
+        return args
+
+    @staticmethod
+    def _validate_args(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
+        if args.threads < 1:
+            parser.error("--threads must be >= 1.")
+        if not args.asr_only and args.bootstrap < 1000:
+            parser.error("--bootstrap must be >= 1000 for IQ-TREE UFBoot / SH-aLRT.")
+        if args.max_report < 1:
+            parser.error("--max-report must be >= 1.")
+        if not (0.0 <= args.min_prob <= 1.0):
+            parser.error("--min-prob must be between 0.0 and 1.0.")
+        if not (0.0 <= args.min_gap_prob <= 1.0):
+            parser.error("--min-gap-prob must be between 0.0 and 1.0.")
 
     def ancseq_options(self):
         """Build and return the ArgumentParser for ancseq."""
@@ -78,7 +93,7 @@ class Params(object):
             action="store",
             default=1000,
             type=int,
-            help="Replicate for bootstrap. [1000]",
+            help="Replicate for bootstrap (>= 1000). [1000]",
             metavar="",
         )
 
@@ -87,7 +102,7 @@ class Params(object):
             action="store",
             default=5,
             type=int,
-            help="Maximum number of ambiguous sites to report at the same position. [5]",
+            help="Maximum number of candidate states to report at the same position. [5]",
             metavar="",
         )
 
@@ -128,24 +143,45 @@ class Params(object):
         )
 
         parser.add_argument(
+            "--indel-model",
+            action="store",
+            default="JC2",
+            type=str,
+            help="Binary substitution model for IQ-TREE INDEL reconstruction [JC2]",
+            metavar="",
+        )
+
+        parser.add_argument(
             "--outgroup",
             action="store",
             default=None,
             type=str,
-            help="Specify outgroup for IQ-TREE. [None]",
+            help="Specify outgroup for IQ-TREE (single ID or comma-separated list). [None]",
+            metavar="",
+        )
+
+        parser.add_argument(
+            "--seed",
+            action="store",
+            default=None,
+            type=int,
+            help="Random seed passed to IQ-TREE (-seed) for reproducibility. [None]",
             metavar="",
         )
 
         parser.add_argument(
             "--stop-codon-prob",
             action="store_true",
-            help="Stop calculation of codon probabilities in DNA mode [FALSE]",
+            help="Skip calculation of codon probabilities in DNA mode [FALSE]",
         )
 
         parser.add_argument(
             "--asr-only",
             action="store_true",
-            help="Skip building tree and reconstruct ancestral states only [FALSE]",
+            help=(
+                "Skip building tree and reconstruct ancestral states only\n"
+                "(requires <seq>.treefile alongside input FASTA) [FALSE]"
+            ),
         )
 
         # set version

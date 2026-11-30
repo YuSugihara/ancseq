@@ -1,5 +1,5 @@
 # ancseq
-#### Version 1.4.2
+#### Version 1.5.0
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YuSugihara/ancseq/blob/main/ancseq_colab.ipynb)
 [![Interactive Viewer](https://img.shields.io/badge/Interactive_Viewer-ancseq--viewer-0f766e)](https://yusugihara.github.io/ancseq-viewer/)
@@ -52,13 +52,13 @@ Inspect `ancseq` output folders or Google Colab `ancseq_results.zip` archives di
 - Site-wise posterior probability plots and tables with real-time Ambiguity (`2nd PP`, default `0.20`) and Gap (`min-gap-prob`, default `0.50`) sliders.
 - Branch & node comparison, live AltAll sequence design, synchronized Tree + MSA viewer, on-the-fly DNA → Codon/AA views, and 3D `.pdb`/`.cif` structure mapping.
 
-[![ancseq-viewer interactive demo](https://raw.githubusercontent.com/YuSugihara/ancseq-viewer/main/assets/demo.gif?v=70fcf42)](https://yusugihara.github.io/ancseq-viewer/)
+[![ancseq-viewer interactive demo](https://raw.githubusercontent.com/YuSugihara/ancseq-viewer/main/assets/demo.gif?v=8ce8b2a)](https://yusugihara.github.io/ancseq-viewer/)
 
 ## Installation
 
 ### Dependencies
 - [IQ-TREE](https://iqtree.github.io) (v2/v3 supported; IQ-TREE 3.1.4 is included in `ancseq.yml`)
-- Python >= 3.8 with [Biopython](https://biopython.org)
+- Python >= 3.9 with [Biopython](https://biopython.org)
 
 ### Setup with Conda
 ```bash
@@ -107,7 +107,7 @@ ancseq -s test_codon.fasta -m CODON -o out_dir
 $ ancseq -h
 usage: ancseq -s <ALIGNED_FASTA> -m <MODE> -o <OUT_DIR> [-t <INT>]
 
-ancseq version 1.4.2
+ancseq version 1.5.0
 
 options:
   -h, --help         show this help message and exit
@@ -115,16 +115,19 @@ options:
   -m, --mode         Sequence type. [DNA/AA/CODON]
   -o, --out          Output directory. The given name must not exist.
   -t, --threads      Number of threads. [4]
-  -b, --bootstrap    Replicate for bootstrap. [1000]
-  --max-report       Maximum number of ambiguous sites to report at the same position. [5]
+  -b, --bootstrap    Replicate for bootstrap (>= 1000). [1000]
+  --max-report       Maximum number of candidate states to report at the same position. [5]
   --min-prob         Minimum probability of being reported as an ambiguous site. [0.05]
   --min-gap-prob     Minimum probability of replacing the ancestral state with a gap. [0.5]
   --fast             Use -fast option in IQ-TREE [FALSE]
   --model            Specify substitution model for IQ-TREE. IQ-TREE searches the best substitution
                      model using ModelFinder by default [MFP]
-  --outgroup         Specify outgroup for IQ-TREE. [None]
-  --stop-codon-prob  Stop calculation of codon probabilities in DNA mode [FALSE]
-  --asr-only         Skip building tree and reconstruct ancestral states only [FALSE]
+  --indel-model      Binary substitution model for IQ-TREE INDEL reconstruction [JC2]
+  --outgroup         Specify outgroup for IQ-TREE (single ID or comma-separated list). [None]
+  --seed             Random seed passed to IQ-TREE (-seed) for reproducibility. [None]
+  --stop-codon-prob  Skip calculation of codon probabilities in DNA mode [FALSE]
+  --asr-only         Skip building tree and reconstruct ancestral states only
+                     (requires <seq>.treefile alongside input FASTA) [FALSE]
   -v, --version      show program's version number and exit
 ```
 
@@ -134,14 +137,14 @@ Final merged results are written to `OUT_DIR/30_result/`, alongside tree files i
 
 | File / Directory | Description |
 | :--- | :--- |
-| `run_info.txt` | `ancseq` & IQ-TREE versions, start timestamp (with timezone), and full CLI command |
+| `run_info.txt` | `ancseq` & IQ-TREE versions, start timestamp, full CLI command, resolved model, indel model, and seed (if set) |
 | `00_tree/*.treefile` | Maximum-likelihood phylogenetic tree with bootstrap / SH-aLRT support values |
 | `30_result/ancestral_state_result.treefile` | ASR phylogenetic tree labeled with internal node IDs (`Node1`, `Node2`, ...) |
-| `30_result/ancestral_state_result.fasta` | Reconstructed ancestral sequences without gaps |
+| `30_result/ancestral_state_result.fasta` | Reconstructed ancestral sequences without gaps (`X`/`N`/`NNN` for completely unobserved/stop columns) |
 | `30_result/ancestral_state_result_with_gap.fasta` | Reconstructed ancestral sequences with inferred gaps (`p_gap > min-gap-prob`) |
-| `30_result/ancestral_state_result.sort.tsv` | Top candidate states and posterior probabilities per site (sorted descending) |
+| `30_result/ancestral_state_result.sort.tsv` | Headerless TSV of top candidate states (`1..max-report`) and probabilities per site (sorted descending) |
 | `30_result/ancestral_state_result.tsv.gz` | Complete merged site-wise posterior probabilities and gap probabilities |
-| `30_result/ancestral_state_result.codon_prob.tsv.gz` | Site-wise codon probabilities in `DNA` mode (unless `--stop-codon-prob` is set) |
+| `30_result/ancestral_state_result.codon_prob.tsv.gz` | Site-wise codon probabilities in `DNA` mode (skipped if `--stop-codon-prob` or length is not a multiple of 3) |
 
 <details>
 <summary>Full output directory structure (including intermediate <code>00_tree</code>, <code>10_asr</code>, and <code>20_indels</code> directories)</summary>
@@ -175,6 +178,7 @@ OUT_DIR/
 │   ├── 20_iqtree.err
 │   ├── 20_iqtree.out
 │   ├── <seq>.binary
+│   ├── <seq>.binary.blscale
 │   ├── <seq>.binary.ckp.gz
 │   ├── <seq>.binary.iqtree
 │   ├── <seq>.binary.log
@@ -218,8 +222,8 @@ iqtree -asr -s ${INPUT_FASTA} -te OUT_DIR/00_tree/${SEQ_BASENAME}.treefile \
 
 **Step 3 — Binary INDEL reconstruction (`-st BIN -blscale -m JC2`):**
 ```bash
-iqtree -asr -s ${INPUT_FASTA}.binary -te OUT_DIR/00_tree/${SEQ_BASENAME}.treefile \
-       -st BIN -T ${NUM_THREADS} -blscale -m JC2 [-o ${OUTGROUP}] -keep_empty_seq \
+iqtree -asr -s ${INPUT_FASTA}.binary -te OUT_DIR/10_asr/${SEQ_BASENAME}.treefile \
+       -st BIN -T ${NUM_THREADS} -blscale -m ${INDEL_MODEL} [-o ${OUTGROUP}] -keep_empty_seq \
        1> OUT_DIR/20_indels/20_iqtree.out 2> OUT_DIR/20_indels/20_iqtree.err
 ```
 
@@ -242,4 +246,4 @@ For codon index $j$ (1-based), the corresponding nucleotide columns are $j_1 = 3
 
 $$P_j(xyz) = p_{j_1, x} \cdot p_{j_2, y} \cdot p_{j_3, z}$$
 
-For example, methionine (`ATG`) at codon $j$ is computed as $P_j(\text{ATG}) = p_{j_1, A} \cdot p_{j_2, T} \cdot p_{j_3, G}$. While this ignores intra-codon positional dependence modeled by full codon substitution matrices, it is fast and practical for large alignments.
+For example, methionine (`ATG`) at codon $j$ is computed as $P_j(\text{ATG}) = p_{j_1, A} \cdot p_{j_2, T} \cdot p_{j_3, G}$. While this ignores intra-codon positional dependence modeled by full codon substitution matrices, it is fast and practical for large alignments. Because each nucleotide position is reconstructed independently, an internal codon can occasionally have a stop codon (`TAA`, `TAG`, or `TGA`) as its maximum-likelihood state; `ancseq` logs a warning if this occurs (consider `--mode CODON` if strict sense-codon modeling is required).
